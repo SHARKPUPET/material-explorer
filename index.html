@@ -73,8 +73,31 @@ dialog p{line-height:1.45}
 .chart-shortcuts button{font-size:.82rem;padding:5px 8px}
 .chart-shortcuts button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 @media(max-width:700px){.rod-layout{grid-template-columns:1fr}.rod-results th,.rod-results td{padding:6px 3px;font-size:.78rem}}
+
+#advisorPanel{margin-bottom:16px}
+.advisor-form{display:grid;grid-template-columns:minmax(170px,1.8fr) minmax(150px,1fr) auto;align-items:end;gap:10px}
+.advisor-form input,.advisor-form select{width:100%;min-width:0}
+.advisor-options{margin:9px 0}
+.advisor-options label{display:inline-flex;align-items:center;gap:6px}
+.advisor-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.advisor-card{padding:13px;background:var(--control);border:1px solid var(--edge);border-radius:10px}
+.advisor-card h3{font-size:1rem;margin:0 0 3px}
+.advisor-card p{font-size:.86rem;margin:7px 0}
+.advisor-card button{font-size:.83rem;padding:5px 8px}
+@media(max-width:620px){.advisor-form{grid-template-columns:1fr}.advisor-form button{justify-self:start}}
 </style>
-<header><h1>Material Explorer</h1><div class="actions"><button id="themeToggle" type="button">Dark mode</button><button class="primary" id="openRods" aria-controls="rodPanel" aria-expanded="false">Rod comparison</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
+<header><h1>Material Explorer</h1><div class="actions"><button id="openAdvisor" type="button" aria-controls="advisorPanel" aria-expanded="false">Material advisor</button><button id="themeToggle" type="button">Dark mode</button><button class="primary" id="openRods" aria-controls="rodPanel" aria-expanded="false">Rod comparison</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
+<section id="advisorPanel" class="panel" hidden aria-labelledby="advisorHeading">
+<div class="actions"><h2 id="advisorHeading">Material advisor</h2><button id="hideAdvisor" type="button">Hide advisor</button></div>
+<form id="advisorForm" class="advisor-form">
+<label>What are you trying to make?<input id="advisorGoal" placeholder="e.g. A stiff shell that doesn't crack easily"></label>
+<label>Priority<select id="advisorPriority"><option value="">Detect from goal</option><option value="shell">Stiff and impact resistant</option><option value="flex">Easy to bend</option><option value="impact">Impact resistant</option><option value="stiff">Maximum stiffness</option><option value="heat">Heat resistance</option></select></label>
+<button class="primary" type="submit">Find materials</button>
+</form>
+<div class="advisor-options"><label><input type="checkbox" id="advisorFiltered"> Use my current filters</label></div>
+<p id="advisorStatus" role="status">Describe your part or choose a priority.</p>
+<div id="advisorResults" class="advisor-cards"></div>
+</section>
 <section id="rodPanel" class="panel rod-panel" hidden aria-labelledby="rodHeading">
 <div class="actions"><h2 id="rodHeading">Rod comparison</h2><button id="closeRods" type="button">Hide calculator</button></div>
 <p>Pick a material and enter the rod size. The reference starts at the same size.</p>
@@ -325,9 +348,9 @@ for(const id of ['query','supplier','tech','rank','sort','target','min','max','u
 by('chart').onchange=()=>{by('option').checked=by('chart').value==='Compare picks';chart()};
 by('openRods').onclick=()=>showRodPanel(by('rodPanel').hidden);by('clear').onclick=()=>{picked.clear();update()};
 by('importButton').onclick=()=>by('file').click();
-by('file').onchange=async e=>{try{if(e.target.files[0]){rows=parseCSV(await e.target.files[0].text());picked.clear();filters();update();if(rodChoices.length)loadRodMaterials();}}catch(err){alert(err.message)}finally{e.target.value=''}};
+by('file').onchange=async e=>{try{if(e.target.files[0]){rows=parseCSV(await e.target.files[0].text());picked.clear();filters();update();if(rodChoices.length)loadRodMaterials();clearAdvisorResults();}}catch(err){alert(err.message)}finally{e.target.value=''}};
 by('exportButton').onclick=download;
-by('reset').onclick=()=>{rows=data.rows;picked.clear();filters();update();if(rodChoices.length)loadRodMaterials()};
+by('reset').onclick=()=>{rows=data.rows;picked.clear();filters();update();if(rodChoices.length)loadRodMaterials();clearAdvisorResults()};
 const themeButton=by('themeToggle');
 function setTheme(dark){
  document.documentElement.dataset.theme=dark?'dark':'light';
@@ -341,5 +364,80 @@ themeButton.onclick=()=>{
  setTheme(dark);
  try{localStorage.setItem('material-explorer-theme',dark?'dark':'light')}catch{}
 };
+const advisorProfiles={
+ shell:{title:'Stiff and impact resistant',metrics:[['flex_mod',.4,1],['impact_j_m',.4,1],['elongation',.2,1]]},
+ flex:{title:'Easy to bend',metrics:[['flex_mod',.6,-1],['elongation',.4,1]]},
+ impact:{title:'Impact resistant',metrics:[['impact_j_m',.7,1],['elongation',.3,1]]},
+ stiff:{title:'Maximum stiffness',metrics:[['flex_mod',1,1]]},
+ heat:{title:'Heat resistance',metrics:[['hdt',1,1]]}
+};
+function detectGoal(goal){
+ const t=goal.toLowerCase().replace(/[’‘]/g,"'");
+ const inflexible=/\b(?:not|isn't|aren't|wasn't|less|non)[ -]+flexible\b/.test(t)||/\b(?:must not|should not|doesn't|don't|cannot|can't)\s+(?:flex|bend)\b/.test(t);
+ const stiff=inflexible||/\b(stiff|stiffness|rigid|hard shell)\b/.test(t);
+ const impact=/\b(crack|cracks|cracking|brittle|impact|drop|drops|break|breaks|breaking|tough|shatter|shattering|durable)\b/.test(t);
+ if(!inflexible&&/\b(flex|flexible|bend|bendy|bending|soft|compliant|rubber|springy|hinge|hinges)\b/.test(t)&&!stiff)return 'flex';
+ if(stiff&&(impact||/\bshell\b/.test(t)))return 'shell';
+ if(stiff)return 'stiff';
+ if(impact)return 'impact';
+ if(/\b(heat|thermal|temperature|hot)\b/.test(t))return 'heat';
+ if(/\bshell\b/.test(t))return 'shell';
+ return '';
+}
+function findMaterials(profile,ids){
+ const valid=ids.filter(i=>profile.metrics.every(([key])=>Number.isFinite(rows[i][key])));
+ const distributions=profile.metrics.map(([key])=>valid.map(i=>rows[i][key]));
+ return valid.map(i=>{
+  const score=profile.metrics.reduce((sum,[key,weight,direction],j)=>{
+   const value=rows[i][key];
+   const tally=distributions[j].reduce((count,other)=>count+(value===other ? 0.5 : direction*(value-other)>0 ? 1 : 0),0);
+   return sum+weight*tally/distributions[j].length;
+  },0);
+  return {i,score};
+ }).sort((a,b)=>b.score-a.score||rows[a.i].material.localeCompare(rows[b.i].material));
+}
+function runAdvisor(event){
+ event.preventDefault();
+ const result=by('advisorResults'),status=by('advisorStatus');
+ result.replaceChildren();
+ const key=by('advisorPriority').value||detectGoal(by('advisorGoal').value);
+ if(!key){status.textContent='Choose a priority or try words like stiff, flexible, impact resistant, or heat resistant.';return}
+ const profile=advisorProfiles[key];
+ const ids=by('advisorFiltered').checked?shown:rows.map((_,i)=>i);
+ const ranked=findMaterials(profile,ids);
+ if(!ranked.length){status.textContent='No materials in this view have all the measurements for '+profile.title.toLowerCase()+'. Try clearing filters or choosing another priority.';return}
+ let message=profile.title+' · Top '+Math.min(3,ranked.length)+' of '+ranked.length+' materials with enough data.';
+ if(ranked.length<ids.length)message+=' '+(ids.length-ranked.length)+' skipped for missing measurements.';
+ if(profile.metrics.some(([p])=>p==='impact_j_m'))message+=' Uses notched impact in J/m. Test conditions can differ.';
+ if(key==='flex')message+=' Uses low flexural modulus and high elongation. Some elastomers lack a modulus in the catalog.';
+ status.textContent=message;
+ ranked.slice(0,3).forEach(({i})=>{
+  const r=rows[i],card=node('article');card.className='advisor-card';
+  const heading=node('h3',r.material),meta=node('small',[r.supplier,r.technology].filter(Boolean).join(' · '));
+  card.append(heading,meta);
+  for(const [p] of profile.metrics)card.append(node('p',props[p]+' · '+display(r[p])));
+  const actions=node('div');actions.className='actions';
+  const add=node('button',picked.has(i)?'Picked ✓':'Add to compare');
+  add.type='button';
+  add.onclick=()=>{picked.add(i);add.textContent='Picked ✓';update();};
+  const details=node('button','Details');details.type='button';details.onclick=()=>detail(r);
+  actions.append(add,details);card.append(actions);result.append(card);
+ });
+}
+function showAdvisor(show){
+ by('advisorPanel').hidden=!show;
+ by('openAdvisor').setAttribute('aria-expanded',String(show));
+ if(show){
+  by('advisorPanel').scrollIntoView({block:'nearest'});
+  by('advisorGoal').focus({preventScroll:true});
+ }else by('openAdvisor').focus();
+}
+by('openAdvisor').onclick=()=>showAdvisor(by('advisorPanel').hidden);
+by('hideAdvisor').onclick=()=>showAdvisor(false);
+by('advisorForm').onsubmit=runAdvisor;
+function clearAdvisorResults(){
+ by('advisorResults').replaceChildren();
+ by('advisorStatus').textContent='Describe your part or choose a priority.';
+}
 setup();update();
 </script></html>
