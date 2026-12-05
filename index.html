@@ -1,0 +1,186 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Material Explorer</title>
+<style>
+:root{font:16px system-ui;color:#e9eff8;background:#101724;color-scheme:dark}*{box-sizing:border-box}body{margin:0 auto;padding:24px;max-width:1500px}header,.controls,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}h1{margin:0;font-size:clamp(28px,5vw,48px);letter-spacing:-.05em}h2{margin:0 0 12px}p{color:#bbc9da}a{color:#80e9cf}button,select,input,summary{font:inherit}button,select,input{padding:8px 10px;background:#182638;color:inherit;border:1px solid #455971;border-radius:8px}button,summary{cursor:pointer}button.primary{background:#80e9cf;color:#12332c;font-weight:700}label{display:grid;gap:4px;font-size:.88rem;color:#c9d7e8}main{display:grid;grid-template-columns:minmax(310px,1fr) minmax(0,2fr);gap:16px;margin-top:16px}.panel{background:#151f30;border:1px solid #2a3a50;border-radius:15px;padding:16px;min-width:0}details{margin-top:12px}details .controls{margin-top:10px}svg{width:100%;display:block;min-height:220px;overflow:visible}.scroll{overflow:auto;max-height:570px}table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{padding:9px 7px;text-align:left;white-space:nowrap;border-bottom:1px solid #2a3a50}th{position:sticky;top:0;background:#151f30}tr:has(input:checked){background:#21443f}td button{padding:3px 6px}small{color:#bbc9da}dialog{max-width:min(92vw,750px);max-height:90vh;color:inherit;background:#151f30;border:1px solid #455971;border-radius:14px}dialog form{display:flex;justify-content:flex-end}dialog::backdrop{background:#000a}.rod-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.rod-grid label{margin-bottom:7px}.rod-grid select{width:100%}.rod-grid input{width:100%}#bars{overflow:auto;max-height:530px}.bar-row{display:grid;grid-template-columns:minmax(95px,1fr) 2fr minmax(55px,.5fr);align-items:center;gap:8px;margin:8px 0}.bar-row span{overflow-wrap:anywhere}.track{background:#24354a;height:12px;border-radius:8px}.fill{background:#80e9cf;height:100%;border-radius:8px}@media(max-width:850px){main{grid-template-columns:1fr}#chartPanel{grid-row:1}.scroll{max-height:390px}body{padding:12px}}@media(max-width:480px){.rod-grid{grid-template-columns:1fr}}
+</style>
+<header><h1>Material Explorer</h1><div class="actions"><button class="primary" id="openRods">Rod comparison</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
+<section class="panel"><div class="controls"><label>Search materials<input id="query" type="search" placeholder="e.g. Nylon 12"></label><label>Supplier<select id="supplier"></select></label><label>Technology<select id="tech"></select></label><button id="importButton">Import CSV</button><input id="file" hidden type="file" accept=".csv,text/csv"><button id="exportButton">Export CSV</button><button id="reset">Restore catalog</button></div>
+<details><summary>Ranking &amp; limits</summary><div class="controls"><label>Property<select id="rank"></select></label><label>Sort<select id="sort"><option>Highest first</option><option>Lowest first</option><option>Closest to target</option></select></label><label>Target<input id="target" type="number" step="any"></label><label>Minimum<input id="min" type="number" step="any"></label><label>Maximum<input id="max" type="number" step="any"></label><label><span>Show unknown results</span><input id="unknown" type="checkbox" checked></label></div></details></section>
+<main><section class="panel"><h2>Materials</h2><div class="actions"><small id="status" role="status"></small><button id="clear">Clear picks</button></div><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel" id="chartPanel"><h2>Compare materials</h2><div class="controls"><label>Chart<select id="chart"><option>Scatter</option><option>Compare picks</option></select></label><label>Property / X axis<select id="x"></select></label><label>Second property / Y axis<select id="y"></select></label><label><span id="optionLabel">Picks only</span><input id="option" type="checkbox"></label></div><p id="chartInfo" role="status"></p><svg id="plot" viewBox="0 0 760 420" aria-label="Material scatter plot"></svg><div id="bars" hidden></div></section></main>
+<details class="panel"><summary>Data notes</summary><p id="notes"></p></details>
+<dialog id="rodDialog"><form method="dialog"><button>Close</button></form><h2>Rod comparison</h2><div class="rod-grid" id="rodGrid"></div><p id="rodResult"></p><small>Solid round rods. Center deflection assumes simple supports at the rod ends and a small center load. Manufacturer data varies by direction and test method.</small></dialog>
+<dialog id="materialDialog"><form method="dialog"><button>Close</button></form><h2 id="detailTitle"></h2><div id="detailBody"></div></dialog>
+<script id="catalog" type="application/json">{"properties": {"flex_mod": "Flexural modulus (MPa)", "tensile_mod": "Tensile modulus (MPa)", "elongation": "Elongation at break (%)", "tensile_strength": "Tensile strength (MPa)", "flex_strength": "Flexural strength (MPa)", "hdt": "Heat deflection temperature (°C)", "impact_j_m": "Notched impact (J/m)", "impact_kj_m2": "Notched impact (kJ/m²)", "density": "Density (g/cm³)", "shore_d": "Shore D hardness", "unnotched_j_m": "Unnotched impact (J/m)"}, "fields": ["material", "supplier", "technology", "flex_mod", "tensile_mod", "elongation", "tensile_strength", "flex_strength", "hdt", "impact_j_m", "impact_kj_m2", "density", "shore_d", "unnotched_j_m", "notes", "source"], "rows": [{"material": "PA12S-HP", "supplier": "JLC3DP", "technology": "MJF", "flex_mod": null, "tensile_mod": null, "elongation": null, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "", "source": ""}, {"material": "PA11-HP", "supplier": "JLC3DP", "technology": "MJF", "flex_mod": 1650, "tensile_mod": null, "elongation": 50, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "", "source": ""}, {"material": "Imagine Black", "supplier": "JLC3DP", "technology": "SLA", "flex_mod": 2200, "tensile_mod": null, "elongation": 7.5, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "Flexural modulus 2178–2222 MPa and elongation 6–9%. Both shown as midpoints.", "source": "https://jlc3dp.com/help/article/imagine-black---photosensitive-resin"}, {"material": "8001", "supplier": "JLC3DP", "technology": "SLA", "flex_mod": 2100, "tensile_mod": null, "elongation": 12, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": 28, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "", "source": "https://jlc3dp.com/help/article/photosensitive-8001-resin"}, {"material": "3201PA-F", "supplier": "JLC3DP", "technology": "SLS", "flex_mod": 1300, "tensile_mod": null, "elongation": 35, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "", "source": ""}, {"material": "LEDO 6060", "supplier": "JLC3DP", "technology": "SLA", "flex_mod": 2400, "tensile_mod": null, "elongation": 10, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "", "source": ""}, {"material": "Full Color Tough", "supplier": "JLC3DP", "technology": "WJP", "flex_mod": 1250, "tensile_mod": null, "elongation": 35, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "Midpoints of 1,000–1,500 MPa and 30–40%.", "source": ""}, {"material": "CBY", "supplier": "JLC3DP", "technology": "SLA", "flex_mod": 2500, "tensile_mod": null, "elongation": 16, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": 64, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "Flexural modulus 2450–2550 MPa, elongation 12–20%, impact 58–70 J/m. All shown as midpoints.", "source": "https://jlc3dp.com/help/article/cby-photosensitive-resin"}, {"material": "PA12-HP", "supplier": "JLC3DP", "technology": "MJF", "flex_mod": null, "tensile_mod": null, "elongation": null, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "", "source": ""}, {"material": "HP PA11", "supplier": "HP", "technology": "MJF", "flex_mod": 1650, "tensile_mod": null, "elongation": 50, "tensile_strength": null, "flex_strength": null, "hdt": null, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "May represent the same grade as a supplier listing.", "source": ""}, {"material": "HP PA12", "supplier": "HP", "technology": "MJF", "flex_mod": null, "tensile_mod": null, "elongation": null, "tensile_strength": null, "flex_strength": null, "hdt": 175, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "HDT load and orientation unspecified in the chat.", "source": ""}, {"material": "Tough 1500 V2", "supplier": "Formlabs", "technology": "SLA", "flex_mod": null, "tensile_mod": 1460, "elongation": 155, "tensile_strength": 34, "flex_strength": null, "hdt": 66, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "Post-cured. HDT at 0.45 MPa. ", "source": "https://formlabs.com/support/Using-Tough-1000-Resin/"}, {"material": "Nylon 11", "supplier": "Formlabs", "technology": "SLS", "flex_mod": 1400, "tensile_mod": 1600, "elongation": 40, "tensile_strength": 49, "flex_strength": 55, "hdt": 182, "impact_j_m": 71, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "HDT at 0.45 MPa. Elongation X/Y.", "source": "https://formlabs.com/blog/what-is-selective-laser-sintering/ https://formlabs.com/global/blog/nylon-11-pro-powder-sls/"}, {"material": "Nylon 12 Tough", "supplier": "Formlabs", "technology": "SLS", "flex_mod": 1100, "tensile_mod": 1450, "elongation": 25, "tensile_strength": 42, "flex_strength": 42, "hdt": 161, "impact_j_m": 60, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "HDT at 0.45 MPa. Elongation X/Y 25%, Z 15%.", "source": "https://formlabs.com/global/products/nylon-12-tough-powder/"}, {"material": "Tough 2000 V2", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 1701, "tensile_mod": 1800, "elongation": 79, "tensile_strength": 40.4, "flex_strength": 67, "hdt": 70, "impact_j_m": 25, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "Added tensile strength and HDT are post-cured. HDT at 0.45 MPa. ", "source": "https://formlabs.com/support/Using-Tough-1000-Resin/"}, {"material": "Rigid 10K", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 9900, "tensile_mod": 11000, "elongation": 0.7, "tensile_strength": null, "flex_strength": 158, "hdt": null, "impact_j_m": 20, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "", "source": ""}, {"material": "Somos PerFORM", "supplier": "Somos", "technology": "SLA", "flex_mod": 10000, "tensile_mod": 10500, "elongation": 1.1, "tensile_strength": null, "flex_strength": 120, "hdt": null, "impact_j_m": 17, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "A separate thermal post-cure condition was quoted at 268 °C HDT and 9,030 MPa flexural modulus.", "source": ""}, {"material": "Nylon 12", "supplier": "Formlabs", "technology": "SLS", "flex_mod": 1600, "tensile_mod": 1900, "elongation": 8, "tensile_strength": 50, "flex_strength": 66, "hdt": 171, "impact_j_m": 32, "impact_kj_m2": null, "density": 0.99, "shore_d": 75, "unnotched_j_m": 150, "notes": "HDT at 0.45 MPa. Datasheet V2. Elongation X/Y 8%, Z 5%.", "source": "https://formlabs.com/uk/materials/tds/nylon-12-powder/"}, {"material": "Nylon 12 White", "supplier": "Formlabs", "technology": "SLS", "flex_mod": 1500, "tensile_mod": 1950, "elongation": 8, "tensile_strength": 47, "flex_strength": 56, "hdt": 177, "impact_j_m": 28, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "HDT at 0.45 MPa. Elongation X/Y 8%, Z 6%.", "source": "https://formlabs.com/products/nylon-12-white-powder/"}, {"material": "Nylon 12 GF", "supplier": "Formlabs", "technology": "SLS", "flex_mod": 2400, "tensile_mod": 2800, "elongation": 4, "tensile_strength": 38, "flex_strength": null, "hdt": 170, "impact_j_m": 36, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "HDT at 0.45 MPa. Elongation X/Y 4%, Z 3%.", "source": "https://formlabs.com/support/Using-Nylon-12-GF/?language=es https://formlabs.com/blog/what-is-selective-laser-sintering/"}, {"material": "Nylon 11 CF", "supplier": "Formlabs", "technology": "SLS", "flex_mod": 4200, "tensile_mod": 5300, "elongation": 9, "tensile_strength": 69, "flex_strength": 110, "hdt": 188, "impact_j_m": 74, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "HDT at 0.45 MPa. X-axis tensile values. Elongation Y 15%, Z 5%.", "source": "https://formlabs.com/products/nylon-11-cf-powder/"}, {"material": "Nylon 11 Pro", "supplier": "Formlabs", "technology": "SLS", "flex_mod": 1120, "tensile_mod": 1580, "elongation": 49, "tensile_strength": 46, "flex_strength": 50, "hdt": 178, "impact_j_m": 50, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": 1675, "notes": "HDT at 0.45 MPa. X/Y where directional. Z elongation 26%.", "source": "https://formlabs.com/global/blog/nylon-11-pro-powder-sls/"}, {"material": "TPU 90A", "supplier": "Formlabs", "technology": "SLS", "flex_mod": null, "tensile_mod": null, "elongation": 310, "tensile_strength": 8.7, "flex_strength": null, "hdt": null, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "Elongation X/Y 310%, Z 110%. Hardness is Shore A.", "source": "https://formlabs.com/blog/what-is-selective-laser-sintering/"}, {"material": "Tough 1000", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 761, "tensile_mod": 932, "elongation": 180, "tensile_strength": 26.3, "flex_strength": 29, "hdt": 55.3, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "Post-cured. HDT at 0.45 MPa. ", "source": "https://formlabs-media.formlabs.com/datasheets/25011071-TDS-ENUS-0.pdf https://formlabs.com/support/Using-Tough-1000-Resin/"}, {"material": "Rigid 4000", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 3400, "tensile_mod": 4100, "elongation": 5.3, "tensile_strength": 69, "flex_strength": null, "hdt": 77, "impact_j_m": 23, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "Post-cured. HDT at 0.45 MPa. ", "source": "https://formlabs-media.formlabs.com/datasheets/1801088-TDS-ENUS-0.pdf"}, {"material": "Durable V2", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 820, "tensile_mod": 1260, "elongation": 49, "tensile_strength": 31.8, "flex_strength": null, "hdt": 43.3, "impact_j_m": null, "impact_kj_m2": null, "density": null, "shore_d": null, "unnotched_j_m": null, "notes": "Post-cured at 60 °C. HDT at 0.45 MPa. ", "source": "https://formlabs.com/support/Using-Tough-1500-Resin-V1/"}, {"material": "Tough 1500 V1", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 1400, "tensile_mod": 1500, "elongation": 51, "tensile_strength": 33, "flex_strength": null, "hdt": 52, "impact_j_m": 67, "impact_kj_m2": null, "density": null, "shore_d": 76, "unnotched_j_m": 1387, "notes": "Post-cured at 70 °C. HDT at 0.45 MPa. ", "source": "https://formlabs.com/support/Using-Tough-1500-Resin-V1/ https://formlabs.com/white-papers/formlabs-biocompatible-resins-a-comprehensive-guide-to-choosing/"}, {"material": "8228", "supplier": "JLC3DP", "technology": "SLA", "flex_mod": 2390, "tensile_mod": 3200, "elongation": 6.8, "tensile_strength": 62.4, "flex_strength": 83.1, "hdt": 56.4, "impact_j_m": 42, "impact_kj_m2": null, "density": null, "shore_d": 83, "unnotched_j_m": null, "notes": "HDT load unspecified by supplier.", "source": "https://jlc3dp.com/help/article/photosensitive-8228-resin"}, {"material": "Black Photosensitive Resin", "supplier": "JLC3DP", "technology": "SLA", "flex_mod": 2757, "tensile_mod": 2690, "elongation": 9, "tensile_strength": 49.5, "flex_strength": 72.5, "hdt": 63.5, "impact_j_m": 31.5, "impact_kj_m2": null, "density": null, "shore_d": 83, "unnotched_j_m": null, "notes": "Midpoints of supplier ranges. HDT at 66 psi. See source for bounds.", "source": "https://jlc3dp.com/help/article/black-resin--photosensitive-resin"}, {"material": "BioMed Clear", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 2300, "tensile_mod": 2080, "elongation": 12, "tensile_strength": 52, "flex_strength": null, "hdt": 67, "impact_j_m": 35, "impact_kj_m2": null, "density": null, "shore_d": 78, "unnotched_j_m": 449, "notes": "HDT at 0.45 MPa. ", "source": "https://formlabs.com/white-papers/formlabs-biocompatible-resins-a-comprehensive-guide-to-choosing/"}, {"material": "BioMed Durable", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 643, "tensile_mod": 994, "elongation": 33, "tensile_strength": 29, "flex_strength": null, "hdt": 46, "impact_j_m": 98, "impact_kj_m2": null, "density": null, "shore_d": 75, "unnotched_j_m": 1340, "notes": "HDT at 0.45 MPa. ", "source": "https://formlabs.com/white-papers/formlabs-biocompatible-resins-a-comprehensive-guide-to-choosing/"}, {"material": "BioMed White", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 2020, "tensile_mod": 2020, "elongation": 10, "tensile_strength": 46, "flex_strength": null, "hdt": 67, "impact_j_m": 15, "impact_kj_m2": null, "density": null, "shore_d": 80, "unnotched_j_m": 269, "notes": "HDT at 0.45 MPa. ", "source": "https://formlabs.com/white-papers/formlabs-biocompatible-resins-a-comprehensive-guide-to-choosing/"}, {"material": "BioMed Black", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 1669, "tensile_mod": 1524, "elongation": 14, "tensile_strength": 36, "flex_strength": null, "hdt": 68, "impact_j_m": 25, "impact_kj_m2": null, "density": null, "shore_d": 77, "unnotched_j_m": 348, "notes": "HDT at 0.45 MPa. ", "source": "https://formlabs.com/white-papers/formlabs-biocompatible-resins-a-comprehensive-guide-to-choosing/"}, {"material": "BioMed Amber", "supplier": "Formlabs", "technology": "SLA", "flex_mod": 2500, "tensile_mod": 2900, "elongation": 12, "tensile_strength": 73, "flex_strength": null, "hdt": 78, "impact_j_m": 28, "impact_kj_m2": null, "density": null, "shore_d": 67, "unnotched_j_m": 142, "notes": "HDT at 0.45 MPa. ", "source": "https://formlabs.com/white-papers/formlabs-biocompatible-resins-a-comprehensive-guide-to-choosing/"}], "notes": "The built-in catalog combines recoverable values from Writing Color Options with manufacturer data. The original interactive chart's full 48-row dataset was unavailable. Each sourced row includes links where available. Double-click a row to see its values and sources.\n\nBlank table cells and CSV values mean unknown. Chart bars and points are drawn only for known values. Some published ranges are represented by midpoints. See the Notes column for their bounds when available.\n\nOrientation, curing, conditioning and test standards vary. Impact values use separate units, and values in the same unit can still come from different methods. HDT depends on test load and does not define a continuous service temperature. Some original PCBWay values were described as unverified."}</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const data=JSON.parse(by('catalog').textContent), props=data.properties;
+let rows=data.rows, shown=[], picked=new Set(), fields=data.fields;
+const node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el};
+const display=v=>v===null||v===undefined?'':typeof v==='number'?Number(v.toPrecision(5)).toString():String(v);
+function options(el,items){el.replaceChildren(...items.map(([k,v])=>new Option(v,k)));}
+function setup(){
+ for(const id of ['rank','x','y'])options(by(id),Object.entries(props));
+ by('y').value='elongation';
+ filters();by('notes').textContent=data.notes;
+}
+function filters(){
+ for(const [id,key] of [['supplier','supplier'],['tech','technology']]){
+  const unique=[...new Set(rows.map(r=>r[key]).filter(Boolean))].sort();
+  options(by(id),[['','All'],...unique.map(v=>[v,v])]);
+ }
+ fields=[...new Set([...data.fields,...rows.flatMap(Object.keys)])];
+}
+function update(){
+ const key=by('rank').value, low=by('min').valueAsNumber, high=by('max').valueAsNumber, target=by('target').valueAsNumber;
+ const query=by('query').value.trim().toLowerCase(), supplier=by('supplier').value, tech=by('tech').value;
+ shown=rows.map((_,i)=>i).filter(i=>{
+  const r=rows[i],v=r[key];
+  if(!r.material.toLowerCase().includes(query)||(supplier&&supplier!==r.supplier)||(tech&&tech!==r.technology))return false;
+  if(v==null)return by('unknown').checked&&Number.isNaN(low)&&Number.isNaN(high);
+  return !(v<low||v>high);
+ });
+ const order=by('sort').value;
+ const score=v=>order==='Closest to target'&&Number.isFinite(target)?Math.abs(v-target):order==='Lowest first'?v:-v;
+ shown.sort((a,b)=>{const x=rows[a][key],y=rows[b][key];return x==null?(y==null?0:1):y==null?-1:score(x)-score(y)});
+ const columns=[...new Set(['material','flex_mod','elongation',key,...fields])];
+ const heading=node('tr');heading.append(node('th','Pick'),...columns.map(k=>node('th',props[k]||k[0].toUpperCase()+k.slice(1))));
+ by('head').replaceChildren(heading);
+ const body=document.createDocumentFragment();
+ for(const i of shown){
+  const tr=node('tr'), cell=node('td'), cb=node('input');cb.type='checkbox';cb.checked=picked.has(i);cb.setAttribute('aria-label','Compare '+rows[i].material);
+  cb.onchange=()=>{toggle(i);};cell.append(cb);tr.append(cell);
+  for(const k of columns){
+   const td=node('td'); const value=display(rows[i][k]);
+   if(k==='material'){const b=node('button',value);b.onclick=()=>detail(rows[i]);td.append(b)}else td.textContent=value;
+   tr.append(td);
+  }
+  body.append(tr);
+ }
+ by('rows').replaceChildren(body);
+ by('status').textContent=shown.length+' / '+rows.length+' materials · '+picked.size+' picked'+(order==='Closest to target'&&!Number.isFinite(target)?' · Enter a target':'');
+ chart();
+}
+function toggle(i){picked.has(i)?picked.delete(i):picked.add(i);update()}
+function detail(row){
+ by('detailTitle').textContent=row.material;const panel=by('detailBody');panel.replaceChildren();
+ for(const k of fields.filter(k=>k!=='material'&&k!=='source'))panel.append(node('p',(props[k]||k)+' — '+(display(row[k])||'Unknown')));
+ for(const url of (row.source||'').split(/\s+/).filter(u=>/^https?:\/\//i.test(u))){
+  const link=node('a','Open source ↗');link.href=url;link.target='_blank';link.rel='noopener';const p=node('p');p.append(link);panel.append(p);
+ }
+ by('materialDialog').showModal();
+}
+const svgNS='http://www.w3.org/2000/svg';
+function svg(parent,tag,attributes,text){const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attributes))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;parent.append(el);return el;}
+function chart(){
+ const plot=by('plot'), bars=by('bars'), scatter=by('chart').value==='Scatter', x=by('x').value,y=by('y').value;
+ const ids=[...picked];plot.hidden=!scatter;plot.style.display=scatter?'block':'none';bars.hidden=scatter;
+ by('optionLabel').textContent=scatter?'Picks only':'Show both properties';
+ if(!scatter){
+  bars.replaceChildren();by('chartInfo').textContent=ids.length?ids.length+' selected materials':'Pick materials in the table or scatter plot.';
+  for(const key of (by('option').checked&&x!==y?[x,y]:[x])){
+   if(!ids.length)break;
+   bars.append(node('h3',props[key]));
+   const top=Math.max(1,...ids.map(i=>Math.abs(rows[i][key]??0)));
+   for(const i of ids){
+    const row=node('div');row.className='bar-row';const track=node('div'),fill=node('div');
+    track.className='track';fill.className='fill';fill.style.width=(100*Math.abs(rows[i][key]??0)/top)+'%';
+    track.append(fill);row.append(node('span',rows[i].material),track,node('span',display(rows[i][key])||'Unknown'));bars.append(row);
+   }
+  }
+  return;
+ }
+ plot.replaceChildren();
+ const candidates=by('option').checked?ids.filter(i=>shown.includes(i)):shown;
+ const points=candidates.filter(i=>rows[i][x]!=null&&rows[i][y]!=null);
+ by('chartInfo').textContent=points.length+' / '+candidates.length+' plotted. Hover for values or click a point to pick it.';
+ if(!points.length)return;
+ const ext=k=>{const vals=points.map(i=>rows[i][k]),a=Math.min(...vals),b=Math.max(...vals),p=(b-a||Math.abs(a)||1)*.08;return[a-p,b+p]};
+ const [xmin,xmax]=ext(x),[ymin,ymax]=ext(y),left=72,right=730,top=35,bottom=365;
+ for(let i=0;i<=5;i++){
+  const f=i/5, xx=left+(right-left)*f, yy=bottom-(bottom-top)*f;
+  svg(plot,'line',{x1:xx,x2:xx,y1:top,y2:bottom,stroke:'#34465b'});svg(plot,'line',{x1:left,x2:right,y1:yy,y2:yy,stroke:'#34465b'});
+  svg(plot,'text',{x:xx,y:bottom+20,'text-anchor':'middle',fill:'#bbc9da'},display(xmin+(xmax-xmin)*f));
+  svg(plot,'text',{x:left-8,y:yy+5,'text-anchor':'end',fill:'#bbc9da'},display(ymin+(ymax-ymin)*f));
+ }
+ svg(plot,'text',{x:left,y:22,fill:'#e9eff8'},props[y]);svg(plot,'text',{x:400,y:410,'text-anchor':'middle',fill:'#e9eff8'},props[x]);
+ for(const i of points.sort((a,b)=>Number(picked.has(a))-Number(picked.has(b)))){
+  const row=rows[i],circle=svg(plot,'circle',{cx:left+(right-left)*(row[x]-xmin)/(xmax-xmin),cy:bottom-(bottom-top)*(row[y]-ymin)/(ymax-ymin),r:picked.has(i)?8:6,fill:picked.has(i)?'#ffbb7d':'#80e9cf',tabindex:0,role:'button','aria-label':row.material});
+  svg(circle,'title',{},row.material+' · '+display(row[x])+', '+display(row[y]));circle.onclick=()=>toggle(i);circle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(i)}};
+ }
+}
+function parseCSV(text){
+ const lines=[];let record=[],value='',quoted=false;
+ text=text.replace(/^\uFEFF/,'');
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(c==='"'){if(quoted&&text[i+1]==='"'){value+='"';i++}else if(quoted||!value)quoted=!quoted;else throw Error('Unexpected quote in CSV.');}
+  else if(!quoted&&c===','){record.push(value);value=''}
+  else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&text[i+1]==='\n')i++;record.push(value);if(record.some(Boolean))lines.push(record);record=[];value=''}
+  else value+=c;
+ }
+ if(quoted)throw Error('Unclosed quoted cell.');
+ record.push(value);if(record.some(Boolean))lines.push(record);
+ const normalize=v=>v.toLowerCase().replaceAll('²','2').replaceAll('³','3').replace(/[^a-z0-9]/g,'');
+ const aliases=Object.fromEntries(data.fields.map(k=>[normalize(k),k]));
+ for(const [k,v] of Object.entries(props))aliases[normalize(v)]=k;
+ Object.assign(aliases,{name:'material',materialname:'material',process:'technology',printingtechnology:'technology',manufacturer:'supplier',vendor:'supplier'});
+ const header=lines.shift()?.map(k=>Object.hasOwn(aliases,normalize(k))?aliases[normalize(k)]:k.trim());
+ if(!header?.includes('material')||header.includes('')||new Set(header).size!==header.length||!lines.length)throw Error('Use a Material column, unique column names, and at least one material.');
+ return lines.map((line,i)=>{
+  if(line.length>header.length)throw Error('Too many cells on row '+(i+2));
+  const row=Object.fromEntries(header.map((k,j)=>[k,(line[j]??'').trim()]));
+  if(!row.material)throw Error('Missing material on row '+(i+2));
+  for(const key of Object.keys(props)){
+   const raw=row[key]??'';
+   if(/^(|na|n\/a|unknown|null|-|—|–)$/i.test(raw))row[key]=null;
+   else{row[key]=Number(raw.replaceAll(',',''));if(!Number.isFinite(row[key]))throw Error('Invalid '+props[key]+' on row '+(i+2));}
+  }
+  return row;
+ });
+}
+const csvCell=v=>{let str=v==null?'':String(v);if(typeof v==='string'&&/^\s*[=+@-]/.test(str))str="'"+str;return '"'+str.replaceAll('"','""')+'"'};
+function download(){
+ const ids=picked.size&&confirm('Export picked materials? Cancel exports all filtered materials.')?[...picked]:shown;
+ const csv=[fields,...ids.map(i=>fields.map(k=>rows[i][k]))].map(r=>r.map(csvCell).join(',')).join('\r\n');
+ const a=node('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));a.download='materials.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const presets=[['Carbon fiber (Easy Composites)',1.4,25],['Aluminum 6061 (typical)',2.7,69],['Steel (typical)',7.85,200],['Custom','','']];
+function openRods(){
+ const container=by('rodGrid');container.replaceChildren();
+ const rodFields=['Diameter (mm)','Length (mm)','Density (g/cm³)','Bending modulus (GPa)'];
+ const change=()=>{
+  const result=groups.map(({inputs,output})=>{
+   const [d,l,rho,e]=inputs.map(el=>el.valueAsNumber);
+   const good=v=>Number.isFinite(v)&&v>0;
+   const valid=good(d)&&good(l);
+   const mass=valid&&good(rho)?Math.PI*d*d*l*rho/4000:null;
+   const ei=valid&&good(e)?1000*e*Math.PI*d**4/64:null;
+   const bend=ei?l**3/(48*ei):null;
+   output.textContent='Mass '+(mass===null?'—':display(mass)+' g')+' · EI '+(ei===null?'—':display(ei)+' N·mm²')+' · Bend '+(bend===null?'—':display(bend)+' mm/N');
+   return [mass,ei];
+  });
+  by('rodResult').textContent=result[0].map((v,i)=>v!=null&&result[1][i]!=null?display(v/result[1][i])+'× '+['the mass','the bending rigidity'][i]:null).filter(Boolean).join(' · ')||'A dash indicates missing or invalid inputs.';
+ };
+ const groups=['Your rod','Carbon fiber reference'].map((title,i)=>{
+  const section=node('div'),sel=node('select'),inputs=[];
+  const choices=i?presets:[...rows.map(r=>[r.material+(r.supplier?' ('+r.supplier+')':''),r.density??'',r.flex_mod==null?'':r.flex_mod/1000]),...presets];
+  section.append(node('h3',title));options(sel,choices.map((r,j)=>[String(j),r[0]]));section.append(sel);
+  sel.setAttribute('aria-label',title+' material');
+  for(const [j,label] of rodFields.entries()){const l=node('label',label),input=node('input');input.type='number';input.step='any';input.value=[2,20,'',''][j];input.oninput=change;l.append(input);section.append(l);inputs.push(input)}
+  const output=node('p');section.append(output);container.append(section);
+  const load=()=>{const [,density,modulus]=choices[Number(sel.value)];inputs[2].value=density;inputs[3].value=modulus;};
+  if(!i){const j=choices.findIndex(r=>r[1]!==''&&r[2]!=='');if(j>=0)sel.value=String(j)}
+  load();sel.onchange=()=>{load();change()};return {inputs,output};
+ });
+ change();by('rodDialog').showModal();
+}
+for(const id of ['query','supplier','tech','rank','sort','target','min','max','unknown','x','y','option'])by(id).addEventListener('input',update);
+by('chart').onchange=()=>{by('option').checked=by('chart').value==='Compare picks';chart()};
+by('openRods').onclick=openRods;by('clear').onclick=()=>{picked.clear();update()};
+by('importButton').onclick=()=>by('file').click();
+by('file').onchange=async e=>{try{if(e.target.files[0]){rows=parseCSV(await e.target.files[0].text());picked.clear();filters();update();}}catch(err){alert(err.message)}finally{e.target.value=''}};
+by('exportButton').onclick=download;
+by('reset').onclick=()=>{rows=data.rows;picked.clear();filters();update()};
+setup();update();
+</script></html>
