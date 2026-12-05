@@ -120,6 +120,18 @@ dialog p{line-height:1.45}
 <details><summary>Ranking &amp; limits</summary><div class="controls"><label>Property<select id="rank"></select></label><label>Sort<select id="sort"><option>Highest first</option><option>Lowest first</option><option>Closest to target</option></select></label><label>Target<input id="target" type="number" step="any"></label><label>Minimum<input id="min" type="number" step="any"></label><label>Maximum<input id="max" type="number" step="any"></label><label><span>Show unknown results</span><input id="unknown" type="checkbox" checked></label></div></details></section>
 <main><section class="panel"><h2>Materials</h2><div class="actions"><small id="status" role="status"></small><button id="clear">Clear picks</button><button id="resetFilters" type="button">Reset filters</button></div><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel" id="chartPanel"><h2>Compare materials</h2><div class="chart-shortcuts"><button data-view="stiffness" type="button">Stiffness vs. elongation</button><button data-view="impact" type="button">Impact vs. stiffness</button><button data-view="picks" type="button">Compare picks</button></div><div class="controls"><label>Chart<select id="chart"><option>Scatter</option><option>Compare picks</option></select></label><label>Property / X axis<select id="x"></select></label><label>Second property / Y axis<select id="y"></select></label><label><span id="optionLabel">Picks only</span><input id="option" type="checkbox"></label></div><p id="chartInfo" role="status"></p><div id="chartWrap"><svg id="plot" viewBox="0 0 760 420" aria-label="Material scatter plot"></svg><div id="bars" hidden></div></div></section></main>
+<details class="panel" id="changelog">
+<summary>What's new</summary>
+<h2>Changelog</h2>
+<ul>
+<li><strong>Quote prices and best match.</strong> Enter per-part quotes, set a budget, and see why the advisor ranked its top result first.</li>
+<li><strong>Material advisor.</strong> Describe your part or choose a priority to get a shortlist based on catalog measurements.</li>
+<li><strong>Inline rod comparison.</strong> Enter a rod size once and compare against carbon fiber. Advanced controls allow a different reference size.</li>
+<li><strong>Chart shortcuts.</strong> Open stiffness, elongation, or impact comparisons in one click and reset filters without losing your picks.</li>
+<li><strong>Browser launch.</strong> The app moved to GitHub Pages with light and dark themes, CSV import and export, and a feedback form.</li>
+</ul>
+<p><a href="https://github.com/SHARKPUPET/material-explorer/commits/main/" target="_blank" rel="noopener">GitHub version history ↗</a></p>
+</details>
 <details class="panel"><summary>Data notes</summary><p id="notes"></p><p>Enter quote prices in USD per part for the same design and quantity, before tax and shipping. Prices are saved in this browser and included in CSV exports.</p></details>
 
 <dialog id="materialDialog"><form method="dialog"><button>Close</button></form><h2 id="detailTitle"></h2><div id="detailBody"></div></dialog>
