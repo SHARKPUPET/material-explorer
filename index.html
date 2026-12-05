@@ -86,8 +86,9 @@ dialog p{line-height:1.45}
 .advisor-card button{font-size:.83rem;padding:5px 8px}
 @media(max-width:620px){.advisor-form{grid-template-columns:1fr}.advisor-form button{justify-self:start}}
 .advisor-options{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.advisor-options label:has(#advisorBudget){display:grid}.quote-editor{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:12px 0}.quote-editor input,#advisorBudget{max-width:155px}.match-tag{font-size:.76rem;font-weight:700;border:1px solid var(--edge);border-radius:5px;padding:2px 6px;display:inline-block;margin-bottom:6px}
+.app-identity{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.version-link{font-size:.78rem;font-weight:650;text-decoration:none;border:1px solid var(--edge);border-radius:999px;padding:4px 8px;white-space:nowrap}.version-link:hover{border-color:var(--accent)}#changelog h2{margin-top:14px}.release-list{list-style:none;padding:0;margin:0}.release-list li{padding:12px 0;border-top:1px solid var(--edge)}.release-list h3,.release-list p{margin:0 0 4px}.release-list h3{font-size:1rem}.release-list p{margin-top:6px}
 </style>
-<header><h1>Material Explorer</h1><div class="actions"><button id="openAdvisor" type="button" aria-controls="advisorPanel" aria-expanded="false">Material advisor</button><button id="themeToggle" type="button">Dark mode</button><button class="primary" id="openRods" aria-controls="rodPanel" aria-expanded="false">Rod comparison</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
+<header><div class="app-identity"><h1>Material Explorer</h1><a id="versionLink" class="version-link" href="#changelog" aria-label="v1.3.1 changelog">v1.3.1</a></div><div class="actions"><button id="openAdvisor" type="button" aria-controls="advisorPanel" aria-expanded="false">Material advisor</button><button id="themeToggle" type="button">Dark mode</button><button class="primary" id="openRods" aria-controls="rodPanel" aria-expanded="false">Rod comparison</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
 <section id="advisorPanel" class="panel" hidden aria-labelledby="advisorHeading">
 <div class="actions"><h2 id="advisorHeading">Material advisor</h2><button id="hideAdvisor" type="button">Hide advisor</button></div>
 <form id="advisorForm" class="advisor-form">
@@ -123,14 +124,15 @@ dialog p{line-height:1.45}
 <details class="panel" id="changelog">
 <summary>What's new</summary>
 <h2>Changelog</h2>
-<ul>
-<li><strong>Quote prices and best match.</strong> Enter per-part quotes, set a budget, and see why the advisor ranked its top result first.</li>
-<li><strong>Material advisor.</strong> Describe your part or choose a priority to get a shortlist based on catalog measurements.</li>
-<li><strong>Inline rod comparison.</strong> Enter a rod size once and compare against carbon fiber. Advanced controls allow a different reference size.</li>
-<li><strong>Chart shortcuts.</strong> Open stiffness, elongation, or impact comparisons in one click and reset filters without losing your picks.</li>
-<li><strong>Browser launch.</strong> The app moved to GitHub Pages with light and dark themes, CSV import and export, and a feedback form.</li>
-</ul>
-<p><a href="https://github.com/SHARKPUPET/material-explorer/commits/main/" target="_blank" rel="noopener">GitHub version history ↗</a></p>
+<ol class="release-list">
+<li><h3>v1.3.1 · Changelog and version label</h3><small>Dec 5, 2026 · <a href="https://github.com/SHARKPUPET/material-explorer/commit/28987afcde3a160b3ca661360b3660ad852d7480" target="_blank" rel="noopener">View change on GitHub</a></small><p>See the current version and browse earlier updates from inside the app.</p></li>
+<li><h3>v1.3.0 · Quote prices and Best match</h3><small>Dec 5, 2026 · <a href="https://github.com/SHARKPUPET/material-explorer/commit/8a0a9eed8500d52983af6de998dcd5c18bef06f9" target="_blank" rel="noopener">View change on GitHub</a></small><p>Enter supplier quotes, filter recommendations by budget, and see why the advisor picked its top result.</p></li>
+<li><h3>v1.2.0 · Material Advisor</h3><small>Dec 5, 2026 · <a href="https://github.com/SHARKPUPET/material-explorer/commit/1ced4f92467631b12ec75a3cec866412b56f40ac" target="_blank" rel="noopener">View change on GitHub</a></small><p>Describe a part in plain language or choose a priority to get catalog-based recommendations.</p></li>
+<li><h3>v1.1.0 · Inline rod calculator and chart shortcuts</h3><small>Dec 5, 2026 · <a href="https://github.com/SHARKPUPET/material-explorer/commit/37dc5f5fd89434e417b711fb18965790000ab147" target="_blank" rel="noopener">View change on GitHub</a></small><p>Enter rod dimensions once, compare against carbon fiber, and jump to common chart views.</p></li>
+<li><h3>v1.0.1 · Grayscale themes and mobile layout</h3><small>Dec 5, 2026 · <a href="https://github.com/SHARKPUPET/material-explorer/commit/dac32a02970c0e1737150e9469d8351c25f4b27e" target="_blank" rel="noopener">View change on GitHub</a></small><p>Choose light gray or charcoal dark mode. The app remembers your choice. Charts come first on narrow screens.</p></li>
+<li><h3>v1.0.0 · First browser release</h3><small>Dec 4, 2026 · <a href="https://github.com/SHARKPUPET/material-explorer/commit/60cbdb96e170a6be8fe66b1c78f497350ba31da1" target="_blank" rel="noopener">View change on GitHub</a></small><p>Browse 34 materials, compare properties, import or export CSVs, and share feedback through the app.</p></li>
+</ol>
+<p><a href="https://github.com/SHARKPUPET/material-explorer/commits/main/" target="_blank" rel="noopener">Full GitHub commit history ↗</a></p>
 </details>
 <details class="panel"><summary>Data notes</summary><p id="notes"></p><p>Enter quote prices in USD per part for the same design and quantity, before tax and shipping. Prices are saved in this browser and included in CSV exports.</p></details>
 
@@ -493,5 +495,6 @@ function clearAdvisorResults(){
  by('advisorResults').replaceChildren();
  by('advisorStatus').textContent='Describe your part or choose a priority.';
 }
+by('versionLink').onclick=()=>{by('changelog').open=true};
 setup();update();
 </script></html>
