@@ -95,8 +95,15 @@ dialog p{line-height:1.45}
 @media(max-width:1050px){#rodWorkspace{grid-template-columns:1fr}}
 @media(min-width:1051px) and (max-width:1200px){#rodWorkspace .rod-layout{grid-template-columns:1fr}}
 #pointStats{margin:0 0 9px;padding:10px 12px;border:1px solid var(--edge);border-radius:9px;background:var(--control)}#pointStats strong{display:block;margin-bottom:4px}#pointStats dl{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0}#pointStats dl div{min-width:120px}#pointStats dt{font-size:.78rem;color:var(--muted)}#pointStats dd{font-weight:650;margin:0;font-variant-numeric:tabular-nums}
+
+/* Let the rod workspace use the outer columns on wide displays. */
+@media(min-width:1501px){
+ body{max-width:none}
+ body>:is(header,main,section,details,#changelogHome){max-width:1420px;margin-inline:auto}
+ #rodWorkspace{grid-template-columns:minmax(0,1060px) minmax(285px,390px);justify-content:space-between}
+}
 </style>
-<header><div class="app-identity"><h1>Material Explorer</h1><a id="versionLink" class="version-link" href="#changelog" aria-label="v1.3.3 changelog">v1.3.3</a></div><div class="actions"><button id="openAdvisor" type="button" aria-controls="advisorPanel" aria-expanded="false">Material advisor</button><button id="themeToggle" type="button">Dark mode</button><button class="primary" id="openRods" aria-controls="rodPanel" aria-expanded="false">Rod comparison</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
+<header><div class="app-identity"><h1>Material Explorer</h1><a id="versionLink" class="version-link" href="#changelog" aria-label="v1.3.4 changelog">v1.3.4</a></div><div class="actions"><button id="openAdvisor" type="button" aria-controls="advisorPanel" aria-expanded="false">Material advisor</button><button id="themeToggle" type="button">Dark mode</button><button class="primary" id="openRods" aria-controls="rodPanel" aria-expanded="false">Rod comparison</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
 <section id="advisorPanel" class="panel" hidden aria-labelledby="advisorHeading">
 <div class="actions"><h2 id="advisorHeading">Material advisor</h2><button id="hideAdvisor" type="button">Hide advisor</button></div>
 <form id="advisorForm" class="advisor-form">
@@ -133,6 +140,7 @@ dialog p{line-height:1.45}
 <summary>What's new</summary>
 <h2>Changelog</h2>
 <ol class="release-list">
+<li><h3>v1.3.4 · Wide rod workspace</h3><small>Dec 5, 2026</small><p>On wide screens, the rod calculator and changelog sit near the left and right edges of the window.</p></li>
 <li><h3>v1.3.3 · Scatter point values</h3><small>Dec 5, 2026</small><p>Select a point to see the material and its exact X and Y values with units.</p></li>
 <li><h3>v1.3.2 · Rod workspace layout</h3><small>Dec 5, 2026</small><p>The rod calculator and changelog sit side by side on wide screens and stack on smaller ones.</p></li>
 <li><h3>v1.3.1 · Changelog and version label</h3><small>Dec 5, 2026 · <a href="https://github.com/SHARKPUPET/material-explorer/commit/28987afcde3a160b3ca661360b3660ad852d7480" target="_blank" rel="noopener">View change on GitHub</a></small><p>See the current version and browse earlier updates from inside the app.</p></li>
