@@ -88,9 +88,11 @@ dialog p{line-height:1.45}
 .advisor-options{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.advisor-options label:has(#advisorBudget){display:grid}.quote-editor{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:12px 0}.quote-editor input,#advisorBudget{max-width:155px}.match-tag{font-size:.76rem;font-weight:700;border:1px solid var(--edge);border-radius:5px;padding:2px 6px;display:inline-block;margin-bottom:6px}
 .app-identity{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.version-link{font-size:.78rem;font-weight:650;text-decoration:none;border:1px solid var(--edge);border-radius:999px;padding:4px 8px;white-space:nowrap}.version-link:hover{border-color:var(--accent)}#changelog h2{margin-top:14px}.release-list{list-style:none;padding:0;margin:0}.release-list li{padding:12px 0;border-top:1px solid var(--edge)}.release-list h3,.release-list p{margin:0 0 4px}.release-list h3{font-size:1rem}.release-list p{margin-top:6px}
 #rodWorkspace{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(235px,1fr);gap:16px;align-items:start;margin-bottom:16px}
-#rodWorkspace[hidden]{display:none}
 #rodWorkspace .rod-panel,#rodWorkspace #changelog{margin:0}
 #rodSidebar{min-width:0}
+#rodWorkspace .rod-layout,#rodWorkspace .rod-dimensions{grid-template-columns:1fr}
+#rodWorkspace #changelog h2{margin-top:0}
+@media(max-width:1050px){#rodWorkspace #rodSidebar .release-list{max-height:200px}}
 #rodSidebar .release-list{max-height:365px;overflow:auto;padding-right:8px;scrollbar-gutter:stable}
 @media(max-width:1050px){#rodWorkspace{grid-template-columns:1fr}}
 @media(min-width:1051px) and (max-width:1200px){#rodWorkspace .rod-layout{grid-template-columns:1fr}}
@@ -99,11 +101,11 @@ dialog p{line-height:1.45}
 /* Let the rod workspace use the outer columns on wide displays. */
 @media(min-width:1501px){
  body{max-width:none}
- body>:is(header,main,section,details,#changelogHome){max-width:1420px;margin-inline:auto}
- #rodWorkspace{grid-template-columns:minmax(0,1060px) minmax(285px,390px);justify-content:space-between}
+ body>:is(header,main,section,details){max-width:1420px;margin-inline:auto}
+ #rodWorkspace{grid-template-columns:minmax(0,660px) minmax(285px,390px);justify-content:space-between}
 }
 </style>
-<header><div class="app-identity"><h1>Material Explorer</h1><a id="versionLink" class="version-link" href="#changelog" aria-label="v1.3.4 changelog">v1.3.4</a></div><div class="actions"><button id="openAdvisor" type="button" aria-controls="advisorPanel" aria-expanded="false">Material advisor</button><button id="themeToggle" type="button">Dark mode</button><button class="primary" id="openRods" aria-controls="rodPanel" aria-expanded="false">Rod comparison</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
+<header><div class="app-identity"><h1>Material Explorer</h1><a id="versionLink" class="version-link" href="#changelog" aria-label="v1.3.5 changelog">v1.3.5</a></div><div class="actions"><button id="openAdvisor" type="button" aria-controls="advisorPanel" aria-expanded="false">Material advisor</button><button id="themeToggle" type="button">Dark mode</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
 <section id="advisorPanel" class="panel" hidden aria-labelledby="advisorHeading">
 <div class="actions"><h2 id="advisorHeading">Material advisor</h2><button id="hideAdvisor" type="button">Hide advisor</button></div>
 <form id="advisorForm" class="advisor-form">
@@ -115,8 +117,8 @@ dialog p{line-height:1.45}
 <p id="advisorStatus" role="status">Describe your part or choose a priority.</p>
 <div id="advisorResults" class="advisor-cards"></div>
 </section>
-<div id="rodWorkspace" hidden><section id="rodPanel" class="panel rod-panel" aria-labelledby="rodHeading">
-<div class="actions"><h2 id="rodHeading">Rod comparison</h2><button id="closeRods" type="button">Hide calculator</button></div>
+<div id="rodWorkspace"><section id="rodPanel" class="panel rod-panel" aria-labelledby="rodHeading">
+<h2 id="rodHeading">Rod comparison</h2>
 <p>Pick a material and enter the rod size. The reference starts at the same size.</p>
 <div class="rod-layout">
 <div class="rod-controls">
@@ -131,15 +133,10 @@ dialog p{line-height:1.45}
 <div class="rod-results"><table><thead><tr><th>Estimate</th><th>Your rod</th><th>Reference</th></tr></thead><tbody id="rodMetrics"></tbody></table>
 <p id="rodResult" aria-live="polite"></p><small>Solid round rods. Center bend assumes a small force midway between two supports. The entered length is the support span.</small>
 <p><a href="https://media.easycomposites.eu/datasheets/EC-TDS-Carbon-Fibre-Pultrusions.pdf" target="_blank" rel="noopener">Carbon fiber data ↗</a></p></div>
-</div></section><aside id="rodSidebar" aria-label="Recent changes"></aside></div>
-<section class="panel"><div class="controls"><label>Search materials<input id="query" type="search" placeholder="e.g. Nylon 12"></label><label>Supplier<select id="supplier"></select></label><label>Technology<select id="tech"></select></label><button id="importButton">Import CSV</button><input id="file" hidden type="file" accept=".csv,text/csv"><button id="exportButton">Export CSV</button><button id="reset">Restore catalog</button></div>
-<details><summary>Ranking &amp; limits</summary><div class="controls"><label>Property<select id="rank"></select></label><label>Sort<select id="sort"><option>Highest first</option><option>Lowest first</option><option>Closest to target</option></select></label><label>Target<input id="target" type="number" step="any"></label><label>Minimum<input id="min" type="number" step="any"></label><label>Maximum<input id="max" type="number" step="any"></label><label><span>Show unknown results</span><input id="unknown" type="checkbox" checked></label></div></details></section>
-<main><section class="panel"><h2>Materials</h2><div class="actions"><small id="status" role="status"></small><button id="clear">Clear picks</button><button id="resetFilters" type="button">Reset filters</button></div><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
-<section class="panel" id="chartPanel"><h2>Compare materials</h2><div class="chart-shortcuts"><button data-view="stiffness" type="button">Stiffness vs. elongation</button><button data-view="impact" type="button">Impact vs. stiffness</button><button data-view="picks" type="button">Compare picks</button></div><div class="controls"><label>Chart<select id="chart"><option>Scatter</option><option>Compare picks</option></select></label><label>Property / X axis<select id="x"></select></label><label>Second property / Y axis<select id="y"></select></label><label><span id="optionLabel">Picks only</span><input id="option" type="checkbox"></label></div><p id="chartInfo" role="status"></p><div id="pointStats" aria-live="polite" hidden></div><div id="chartWrap"><svg id="plot" viewBox="0 0 760 420" aria-label="Material scatter plot"></svg><div id="bars" hidden></div></div></section></main>
-<div id="changelogHome"><details class="panel" id="changelog">
-<summary>What's new</summary>
+</div></section><aside id="rodSidebar" aria-label="Recent changes"><section class="panel" id="changelog">
 <h2>Changelog</h2>
 <ol class="release-list">
+<li><h3>v1.3.5 · Always-visible rod workspace</h3><small>Dec 5, 2026</small><p>The rod calculator stays on the left with the inputs stacked above the results. The changelog stays on the right.</p></li>
 <li><h3>v1.3.4 · Wide rod workspace</h3><small>Dec 5, 2026</small><p>On wide screens, the rod calculator and changelog sit near the left and right edges of the window.</p></li>
 <li><h3>v1.3.3 · Scatter point values</h3><small>Dec 5, 2026</small><p>Select a point to see the material and its exact X and Y values with units.</p></li>
 <li><h3>v1.3.2 · Rod workspace layout</h3><small>Dec 5, 2026</small><p>The rod calculator and changelog sit side by side on wide screens and stack on smaller ones.</p></li>
@@ -151,7 +148,12 @@ dialog p{line-height:1.45}
 <li><h3>v1.0.0 · First browser release</h3><small>Dec 4, 2026 · <a href="https://github.com/SHARKPUPET/material-explorer/commit/60cbdb96e170a6be8fe66b1c78f497350ba31da1" target="_blank" rel="noopener">View change on GitHub</a></small><p>Browse 34 materials, compare properties, import or export CSVs, and share feedback through the app.</p></li>
 </ol>
 <p><a href="https://github.com/SHARKPUPET/material-explorer/commits/main/" target="_blank" rel="noopener">Full GitHub commit history ↗</a></p>
-</details></div>
+</section></aside></div>
+<section class="panel"><div class="controls"><label>Search materials<input id="query" type="search" placeholder="e.g. Nylon 12"></label><label>Supplier<select id="supplier"></select></label><label>Technology<select id="tech"></select></label><button id="importButton">Import CSV</button><input id="file" hidden type="file" accept=".csv,text/csv"><button id="exportButton">Export CSV</button><button id="reset">Restore catalog</button></div>
+<details><summary>Ranking &amp; limits</summary><div class="controls"><label>Property<select id="rank"></select></label><label>Sort<select id="sort"><option>Highest first</option><option>Lowest first</option><option>Closest to target</option></select></label><label>Target<input id="target" type="number" step="any"></label><label>Minimum<input id="min" type="number" step="any"></label><label>Maximum<input id="max" type="number" step="any"></label><label><span>Show unknown results</span><input id="unknown" type="checkbox" checked></label></div></details></section>
+<main><section class="panel"><h2>Materials</h2><div class="actions"><small id="status" role="status"></small><button id="clear">Clear picks</button><button id="resetFilters" type="button">Reset filters</button></div><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel" id="chartPanel"><h2>Compare materials</h2><div class="chart-shortcuts"><button data-view="stiffness" type="button">Stiffness vs. elongation</button><button data-view="impact" type="button">Impact vs. stiffness</button><button data-view="picks" type="button">Compare picks</button></div><div class="controls"><label>Chart<select id="chart"><option>Scatter</option><option>Compare picks</option></select></label><label>Property / X axis<select id="x"></select></label><label>Second property / Y axis<select id="y"></select></label><label><span id="optionLabel">Picks only</span><input id="option" type="checkbox"></label></div><p id="chartInfo" role="status"></p><div id="pointStats" aria-live="polite" hidden></div><div id="chartWrap"><svg id="plot" viewBox="0 0 760 420" aria-label="Material scatter plot"></svg><div id="bars" hidden></div></div></section></main>
+
 <details class="panel"><summary>Data notes</summary><p id="notes"></p><p>Enter quote prices in USD per part for the same design and quantity, before tax and shipping. Prices are saved in this browser and included in CSV exports.</p></details>
 
 <dialog id="materialDialog"><form method="dialog"><button>Close</button></form><h2 id="detailTitle"></h2><div id="detailBody"></div></dialog>
@@ -385,24 +387,6 @@ function updateRod(){
  const missing=a.includes(null)||b.includes(null);
  by('rodResult').textContent=(comparison.join(' · ')||'Enter positive dimensions and available properties to compare.')+(missing&&comparison.length?' · A dash marks missing data.':'');
 }
-let changelogWasOpen=false;
-function showRodPanel(show){
- const log=by('changelog');
- by('rodWorkspace').hidden=!show;
- by('openRods').setAttribute('aria-expanded',String(show));
- if(show){
-  changelogWasOpen=log.open;
-  by('rodSidebar').append(log);
-  if(matchMedia('(min-width: 1051px)').matches)log.open=true;
-  if(!rodChoices.length)loadRodMaterials();
-  by('rodPanel').scrollIntoView({block:'nearest'});
-  by('rodMaterial').focus({preventScroll:true});
- }else{
-  by('changelogHome').append(log);
-  log.open=changelogWasOpen;
-  by('openRods').focus();
- }
-}
 options(by('referenceMaterial'),presets.map((r,i)=>[String(i),r[0]]));
 setRodProperties('reference');
 for(const field of rodFields)by(field).addEventListener('input',updateRod);
@@ -414,7 +398,6 @@ by('differentSize').onchange=()=>{
  }
  updateRod();
 };
-by('closeRods').onclick=()=>showRodPanel(false);
 function resetFilters(){
  for(const id of ['query','supplier','tech','target','min','max'])by(id).value='';
  by('sort').selectedIndex=0;
@@ -435,7 +418,7 @@ for(const button of document.querySelectorAll('[data-view]')){
 }
 for(const id of ['query','supplier','tech','rank','sort','target','min','max','unknown','x','y','option'])by(id).addEventListener('input',update);
 by('chart').onchange=()=>{by('option').checked=by('chart').value==='Compare picks';chart()};
-by('openRods').onclick=()=>showRodPanel(by('rodWorkspace').hidden);by('clear').onclick=()=>{picked.clear();update()};
+by('clear').onclick=()=>{picked.clear();update()};
 by('importButton').onclick=()=>by('file').click();
 by('file').onchange=async e=>{try{if(e.target.files[0]){rows=withPrices(parseCSV(await e.target.files[0].text()));picked.clear();filters();update();if(rodChoices.length)loadRodMaterials();clearAdvisorResults();}}catch(err){alert(err.message)}finally{e.target.value=''}};
 by('exportButton').onclick=download;
@@ -538,6 +521,5 @@ function clearAdvisorResults(){
  by('advisorResults').replaceChildren();
  by('advisorStatus').textContent='Describe your part or choose a priority.';
 }
-by('versionLink').onclick=()=>{by('changelog').open=true};
-setup();update();
+setup();update();loadRodMaterials();
 </script></html>
