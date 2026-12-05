@@ -2,12 +2,65 @@
 <style>
 :root{--page:#e9e9e9;--panel:#f7f7f7;--control:#ffffff;--edge:#d3d3d3;--input-edge:#999999;--track:#e2e2e2;--grid:#c6c6c6;--ink:#222222;--muted:#505050;--accent:#424242;--picked:#dedede;--active-point:#101010;--scrim:#00000066;--on-accent:#fff}html[data-theme=dark]{color-scheme:dark;--page:#303030;--panel:#3b3b3b;--control:#454545;--edge:#505050;--input-edge:#686868;--track:#515151;--grid:#5b5b5b;--ink:#f1f1f1;--muted:#bcbcbc;--accent:#d2d2d2;--picked:#565656;--active-point:#ffffff;--scrim:#000000aa;--on-accent:#262626}
 :root{font:16px system-ui;color:var(--ink);background:var(--page);color-scheme:light}*{box-sizing:border-box}body{margin:0 auto;padding:24px;max-width:1500px}header,.controls,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}h1{margin:0;font-size:clamp(28px,5vw,48px);letter-spacing:-.05em}h2{margin:0 0 12px}p{color:var(--muted)}a{color:var(--accent)}button,select,input,summary{font:inherit}button,select,input{padding:8px 10px;background:var(--control);color:inherit;border:1px solid var(--input-edge);border-radius:8px}button,summary{cursor:pointer}button.primary{background:var(--accent);color:var(--on-accent);font-weight:700}label{display:grid;gap:4px;font-size:.88rem;color:var(--accent)}main{display:grid;grid-template-columns:minmax(310px,1fr) minmax(0,2fr);gap:16px;margin-top:16px}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:15px;padding:16px;min-width:0}details{margin-top:12px}details .controls{margin-top:10px}svg{width:100%;display:block;min-height:220px;overflow:visible}.scroll{overflow:auto;max-height:570px}table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{padding:9px 7px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--edge)}th{position:sticky;top:0;background:var(--panel)}tr:has(input:checked){background:var(--picked)}td button{padding:3px 6px}small{color:var(--muted)}dialog{max-width:min(92vw,750px);max-height:90vh;color:inherit;background:var(--panel);border:1px solid var(--input-edge);border-radius:14px}dialog form{display:flex;justify-content:flex-end}dialog::backdrop{background:var(--scrim)}.rod-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.rod-grid label{margin-bottom:7px}.rod-grid select{width:100%}.rod-grid input{width:100%}#bars{overflow:auto;max-height:530px}.bar-row{display:grid;grid-template-columns:minmax(95px,1fr) 2fr minmax(55px,.5fr);align-items:center;gap:8px;margin:8px 0}.bar-row span{overflow-wrap:anywhere}.track{background:var(--track);height:12px;border-radius:8px}.fill{background:var(--accent);height:100%;border-radius:8px}@media(max-width:850px){main{grid-template-columns:1fr}#chartPanel{grid-row:1}.scroll{max-height:390px}body{padding:12px}}@media(max-width:480px){.rod-grid{grid-template-columns:1fr}}
+
+/* Layout and interaction */
+:root{--hover:color-mix(in srgb,var(--accent) 9%,var(--panel));--shadow:0 2px 9px #0000000d}
+html[data-theme=dark]{--shadow:0 2px 9px #00000032}
+body{padding:clamp(14px,3vw,40px)}
+header{margin-bottom:24px;gap:14px}
+h1{font-size:clamp(30px,4.5vw,49px);line-height:1.08}
+h2{font-size:1.23rem;letter-spacing:-.025em}
+header .actions{justify-content:flex-end}
+header a{display:inline-flex;align-items:center;min-height:38px;padding:6px 4px;text-underline-offset:4px}
+.panel{border-radius:16px;box-shadow:var(--shadow);padding:clamp(13px,2vw,20px)}
+main{grid-template-columns:minmax(340px,1fr) minmax(0,1.8fr);gap:18px}
+.controls{align-items:end}
+.controls label{font-weight:600}
+.controls input:not([type=checkbox]),.controls select{max-width:100%;min-height:38px}
+#query{width:min(235px,100%)}
+button:not([disabled]):hover,select:hover{border-color:var(--accent)}
+button:not(.primary):hover,#rows tr:hover td{background:var(--hover)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+#rows tr:has(input:checked):hover td{background:var(--picked)}
+.scroll{border:1px solid var(--edge);border-radius:10px;margin-top:11px}
+th{z-index:1;font-size:.79rem;line-height:1.25;background:var(--control)}
+th,td{padding:9px 10px}
+th:first-child,td:first-child{text-align:center}
+td:first-child input{margin:1px}
+td button{background:transparent;border-color:transparent;text-align:left;font-weight:600}
+td button:hover{text-decoration:underline;text-underline-offset:3px}
+#chartInfo{font-size:.87rem;min-height:1.35em;margin:13px 0 8px}
+#chartWrap{border:1px solid var(--edge);border-radius:12px;padding:8px;background:var(--control)}
+#plot{min-height:0;overflow:visible}
+#plot text{font-size:13px}
+#plot circle{cursor:pointer;stroke:var(--control);stroke-width:1.5}
+#plot circle:hover,#plot circle:focus-visible{stroke:var(--ink);stroke-width:2.5}
+#bars{padding:0 8px 8px}
+.bar-row{font-size:.87rem}
+dialog{width:min(700px,94vw);padding:clamp(12px,3vw,24px);box-shadow:0 12px 55px #0005}
+dialog h2{margin-top:4px}
+.rod-grid>div{border:1px solid var(--edge);border-radius:10px;padding:12px}
+.rod-grid h3{margin:0 0 8px;font-size:1rem}
+.rod-grid select{margin-bottom:10px}
+dialog p{line-height:1.45}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:12px}#chartPanel{grid-row:1}}
+@media(max-width:520px){
+ header .actions{justify-content:flex-start;gap:6px 8px}
+ header{margin-bottom:14px}
+ .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #query{width:100%}
+ .controls>label:has(#query){grid-column:1/-1}
+ #plot text{font-size:17px}
+ #chartWrap{padding:3px}
+ th,td{padding:7px}
+}
 </style>
 <header><h1>Material Explorer</h1><div class="actions"><button id="themeToggle" type="button">Dark mode</button><button class="primary" id="openRods">Rod comparison</button><a href="https://docs.google.com/forms/d/e/1FAIpQLSdcSZ6fi3IIMjeBfa7J3NyQbwlmrBOAQHQOMdzIhRo8ip5yGA/viewform" target="_blank" rel="noopener">Suggest a feature ↗</a></div></header>
 <section class="panel"><div class="controls"><label>Search materials<input id="query" type="search" placeholder="e.g. Nylon 12"></label><label>Supplier<select id="supplier"></select></label><label>Technology<select id="tech"></select></label><button id="importButton">Import CSV</button><input id="file" hidden type="file" accept=".csv,text/csv"><button id="exportButton">Export CSV</button><button id="reset">Restore catalog</button></div>
 <details><summary>Ranking &amp; limits</summary><div class="controls"><label>Property<select id="rank"></select></label><label>Sort<select id="sort"><option>Highest first</option><option>Lowest first</option><option>Closest to target</option></select></label><label>Target<input id="target" type="number" step="any"></label><label>Minimum<input id="min" type="number" step="any"></label><label>Maximum<input id="max" type="number" step="any"></label><label><span>Show unknown results</span><input id="unknown" type="checkbox" checked></label></div></details></section>
 <main><section class="panel"><h2>Materials</h2><div class="actions"><small id="status" role="status"></small><button id="clear">Clear picks</button></div><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
-<section class="panel" id="chartPanel"><h2>Compare materials</h2><div class="controls"><label>Chart<select id="chart"><option>Scatter</option><option>Compare picks</option></select></label><label>Property / X axis<select id="x"></select></label><label>Second property / Y axis<select id="y"></select></label><label><span id="optionLabel">Picks only</span><input id="option" type="checkbox"></label></div><p id="chartInfo" role="status"></p><svg id="plot" viewBox="0 0 760 420" aria-label="Material scatter plot"></svg><div id="bars" hidden></div></section></main>
+<section class="panel" id="chartPanel"><h2>Compare materials</h2><div class="controls"><label>Chart<select id="chart"><option>Scatter</option><option>Compare picks</option></select></label><label>Property / X axis<select id="x"></select></label><label>Second property / Y axis<select id="y"></select></label><label><span id="optionLabel">Picks only</span><input id="option" type="checkbox"></label></div><p id="chartInfo" role="status"></p><div id="chartWrap"><svg id="plot" viewBox="0 0 760 420" aria-label="Material scatter plot"></svg><div id="bars" hidden></div></div></section></main>
 <details class="panel"><summary>Data notes</summary><p id="notes"></p></details>
 <dialog id="rodDialog"><form method="dialog"><button>Close</button></form><h2>Rod comparison</h2><div class="rod-grid" id="rodGrid"></div><p id="rodResult"></p><small>Solid round rods. Center deflection assumes simple supports at the rod ends and a small center load. Manufacturer data varies by direction and test method.</small></dialog>
 <dialog id="materialDialog"><form method="dialog"><button>Close</button></form><h2 id="detailTitle"></h2><div id="detailBody"></div></dialog>
